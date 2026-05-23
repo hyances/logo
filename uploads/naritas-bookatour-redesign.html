@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naritas — Estrategia Hotelera Basada en Datos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0a0f1a;--paper:#f7f5f0;--cream:#ede9e0;--warm:#c2956a;
+  --coral:#d4654a;--coral-dark:#b84a32;--teal:#2a7a6e;--teal-light:#3aad9a;
+  --ocean:#1a4f6e;--ocean-deep:#0d2d42;--gold:#c9a84c;--gold-light:#e4c96a;
+  --whatsapp:#25d366;--whatsapp-dark:#128c3e;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'Outfit',system-ui,sans-serif;
+  --mono:'Space Mono',monospace;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--sans);background:var(--ink);color:var(--paper);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.preloader{position:fixed;inset:0;z-index:9999;background:var(--ink);display:flex;align-items:center;justify-content:center;transition:opacity .8s,visibility .8s}
+.preloader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.preloader svg{width:60px;height:60px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 3rem;display:flex;align-items:center;justify-content:space-between;transition:background .4s,backdrop-filter .4s}
+nav.scrolled{background:rgba(10,15,26,.92);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.05)}
+.nav-brand{display:flex;align-items:center;gap:.7rem;font-family:var(--serif);font-size:1.35rem;color:var(--paper);text-decoration:none;letter-spacing:-.02em}
+.nav-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);display:inline-block}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-links a{color:rgba(247,245,240,.6);text-decoration:none;font-size:.82rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;transition:color .3s}
+.nav-links a:hover{color:var(--paper)}
+.nav-cta{background:var(--coral);color:var(--paper)!important;padding:.55rem 1.3rem;border-radius:100px;font-size:.78rem!important;transition:background .3s,transform .2s}
+.nav-cta:hover{background:var(--coral-dark);transform:translateY(-1px)}
+.nav-menu-btn{display:none;background:none;border:none;color:var(--paper);cursor:pointer}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:8rem 3rem 4rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-20%;right:-15%;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(42,122,110,.12),transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-10%;left:-10%;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(212,101,74,.08),transparent 70%);pointer-events:none}
+.hero-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.72rem;color:var(--teal-light);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2rem;opacity:0;animation:fadeUp .8s .3s forwards}
+.hero-tag::before{content:'';width:28px;height:1px;background:var(--teal-light)}
+.hero h1{font-family:var(--serif);font-size:clamp(2.6rem,6vw,5.2rem);line-height:1.08;color:var(--paper);max-width:900px;opacity:0;animation:fadeUp .8s .5s forwards}
+.hero h1 em{font-style:italic;color:var(--coral)}
+.hero h1 .teal{color:var(--teal-light)}
+.hero-sub{font-size:1.15rem;color:rgba(247,245,240,.55);max-width:580px;margin-top:1.8rem;line-height:1.7;font-weight:300;opacity:0;animation:fadeUp .8s .7s forwards}
+.hero-actions{display:flex;gap:1rem;margin-top:2.5rem;opacity:0;animation:fadeUp .8s .9s forwards;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:.5rem;background:var(--coral);color:var(--paper);padding:.85rem 2rem;border-radius:100px;text-decoration:none;font-weight:600;font-size:.9rem;transition:all .3s;border:none;cursor:pointer}
+.btn-primary:hover{background:var(--coral-dark);transform:translateY(-2px);box-shadow:0 12px 30px rgba(212,101,74,.3)}
+.btn-secondary{display:inline-flex;align-items:center;gap:.5rem;background:transparent;color:var(--paper);padding:.85rem 2rem;border-radius:100px;text-decoration:none;font-weight:500;font-size:.9rem;border:1px solid rgba(247,245,240,.2);transition:all .3s}
+.btn-secondary:hover{border-color:var(--paper);background:rgba(255,255,255,.05)}
+.hero-metrics{display:flex;gap:3.5rem;margin-top:4rem;padding-top:2.5rem;border-top:1px solid rgba(255,255,255,.07);opacity:0;animation:fadeUp .8s 1.1s forwards}
+.metric{display:flex;flex-direction:column}
+.metric-val{font-family:var(--serif);font-size:2.2rem;color:var(--gold-light)}
+.metric-label{font-size:.75rem;color:rgba(247,245,240,.4);text-transform:uppercase;letter-spacing:.08em;margin-top:.25rem}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.marquee-section{border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);padding:1.4rem 0;overflow:hidden}
+.marquee-track{display:flex;gap:3rem;animation:scrollM 35s linear infinite;width:max-content}
+.marquee-item{display:flex;align-items:center;gap:.6rem;color:rgba(247,245,240,.3);font-size:.8rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.marquee-item .sep{width:5px;height:5px;border-radius:50%;background:var(--coral);opacity:.4}
+@keyframes scrollM{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+section{padding:6rem 3rem}
+.section-tag{font-family:var(--mono);font-size:.7rem;color:var(--teal-light);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:.5rem;margin-bottom:1.2rem}
+.section-tag::before{content:'';width:20px;height:1px;background:var(--teal-light)}
+.section-title{font-family:var(--serif);font-size:clamp(2rem,4vw,3.2rem);line-height:1.12;max-width:680px}
+.section-title em{font-style:italic;color:var(--coral)}
+.ecosystem{background:var(--ink)}
+.eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;margin-top:3.5rem;align-items:start}
+.eco-visual{position:relative;display:flex;align-items:center;justify-content:center;min-height:480px}
+.orbit-ring{position:absolute;border:1px solid rgba(255,255,255,.06);border-radius:50%;animation:spinSlow 40s linear infinite}
+.orbit-ring:nth-child(1){width:320px;height:320px}
+.orbit-ring:nth-child(2){width:440px;height:440px;animation-duration:55s;animation-direction:reverse}
+.orbit-center{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--coral),var(--ocean));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.8rem;color:var(--paper);z-index:2;box-shadow:0 0 60px rgba(212,101,74,.2)}
+.orbit-node{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:.6rem 1rem;font-size:.75rem;color:rgba(247,245,240,.7);backdrop-filter:blur(8px);z-index:3;white-space:nowrap}
+.orbit-node.n1{top:12%;left:58%;animation:float 4s ease-in-out infinite}
+.orbit-node.n2{top:42%;right:2%;animation:float 4s ease-in-out 1s infinite}
+.orbit-node.n3{bottom:15%;left:52%;animation:float 4s ease-in-out 2s infinite}
+.orbit-node.n4{top:38%;left:2%;animation:float 4s ease-in-out .5s infinite}
+.orbit-node.n5{bottom:35%;right:8%;animation:float 4s ease-in-out 1.5s infinite}
+.orbit-node.n6{top:8%;left:20%;animation:float 4s ease-in-out 2.5s infinite}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.eco-content{padding-top:1rem}
+.eco-content .section-title{margin-bottom:1.5rem}
+.eco-desc{color:rgba(247,245,240,.55);line-height:1.8;font-weight:300;font-size:1rem;max-width:500px}
+.eco-features{margin-top:2.5rem;display:flex;flex-direction:column;gap:1.6rem}
+.eco-feat{display:flex;gap:1rem;align-items:flex-start}
+.eco-feat-icon{width:40px;height:40px;border-radius:10px;background:rgba(42,122,110,.12);border:1px solid rgba(42,122,110,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--teal-light);font-size:1rem}
+.eco-feat h4{font-size:.95rem;font-weight:600;margin-bottom:.2rem}
+.eco-feat p{font-size:.85rem;color:rgba(247,245,240,.45);line-height:1.6}
+.services{background:linear-gradient(180deg,var(--ink),#0e1424)}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.svc-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:2.5rem 2rem;transition:all .4s;position:relative;overflow:hidden}
+.svc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--coral),var(--teal-light));transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.svc-card:hover{background:rgba(255,255,255,.06);transform:translateY(-4px);border-color:rgba(255,255,255,.12)}
+.svc-card:hover::before{transform:scaleX(1)}
+.svc-number{font-family:var(--mono);font-size:.7rem;color:rgba(247,245,240,.2);margin-bottom:1.5rem}
+.svc-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem;font-size:1.3rem}
+.svc-icon.strategy{background:rgba(212,101,74,.12);color:var(--coral)}
+.svc-icon.pms{background:rgba(42,122,110,.12);color:var(--teal-light)}
+.svc-icon.bookatour{background:rgba(201,168,76,.12);color:var(--gold-light)}
+.svc-card h3{font-family:var(--serif);font-size:1.35rem;margin-bottom:.7rem}
+.svc-card p{font-size:.88rem;color:rgba(247,245,240,.45);line-height:1.7}
+.svc-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.2rem}
+.svc-tag{padding:.3rem .7rem;border-radius:100px;font-size:.7rem;background:rgba(255,255,255,.05);color:rgba(247,245,240,.5);border:1px solid rgba(255,255,255,.06)}
+/* BOOKATOUR ARCHITECTURE */
+.bookatour-arch{background:linear-gradient(135deg,#0d2d42,#0e1e2e 50%,#0a1a28);position:relative;overflow:hidden;padding:7rem 3rem}
+.bookatour-arch::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.ba-intro{text-align:center;max-width:720px;margin:0 auto 4rem;position:relative;z-index:1}
+.ba-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);padding:.4rem 1rem;border-radius:100px;font-size:.72rem;font-weight:600;color:var(--gold-light);letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.5rem}
+.ba-badge .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--gold-light);animation:pulseDot 2s infinite}
+@keyframes pulseDot{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+.ba-intro h2{font-family:var(--serif);font-size:clamp(2rem,3.5vw,2.8rem);line-height:1.15;margin-bottom:1rem}
+.ba-intro h2 .highlight{color:var(--gold-light)}
+.ba-intro h2 .wa-green{color:var(--whatsapp)}
+.ba-intro>p{color:rgba(247,245,240,.5);font-size:1.05rem;line-height:1.75;font-weight:300}
+/* Flow */
+.wa-journey{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:24px;padding:3rem 2.5rem;margin-bottom:2.5rem;position:relative;z-index:1;overflow:hidden}
+.wa-journey::after{content:'';position:absolute;top:0;right:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(37,211,102,.03));pointer-events:none;border-radius:0 24px 24px 0}
+.wa-journey-header{display:flex;align-items:center;gap:1rem;margin-bottom:2.2rem}
+.wa-icon-large{width:48px;height:48px;border-radius:14px;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wa-icon-large svg{width:24px;height:24px;fill:var(--whatsapp)}
+.wa-journey-header div h3{font-family:var(--serif);font-size:1.4rem}
+.wa-journey-header div p{font-size:.85rem;color:rgba(247,245,240,.45);margin-top:.15rem}
+.wa-timeline{display:flex;align-items:flex-start;gap:0}
+.wa-step{flex:1;text-align:center;padding:0 .8rem}
+.wa-step-icon{width:56px;height:56px;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:1.4rem;position:relative;z-index:2}
+.wa-step-icon.backend{background:linear-gradient(135deg,var(--coral),#e07050);box-shadow:0 4px 20px rgba(212,101,74,.3)}
+.wa-step-icon.whatsapp{background:linear-gradient(135deg,var(--whatsapp-dark),var(--whatsapp));box-shadow:0 4px 20px rgba(37,211,102,.3)}
+.wa-step-icon.supply{background:linear-gradient(135deg,var(--ocean),var(--teal));box-shadow:0 4px 20px rgba(42,122,110,.3)}
+.wa-step-icon.demand{background:linear-gradient(135deg,var(--gold),var(--gold-light));box-shadow:0 4px 20px rgba(201,168,76,.3)}
+.wa-step h5{font-size:.88rem;font-weight:600;margin-bottom:.3rem}
+.wa-step p{font-size:.78rem;color:rgba(247,245,240,.4);line-height:1.55}
+.wa-step .step-tag{display:inline-block;font-family:var(--mono);font-size:.6rem;color:rgba(247,245,240,.25);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.6rem}
+.wa-connector{flex:0 0 50px;display:flex;align-items:center;justify-content:center;align-self:center;margin-top:-2rem}
+.wa-connector svg{width:36px;height:14px;color:rgba(247,245,240,.15)}
+.wa-connector.green svg{color:rgba(37,211,102,.3)}
+/* Three components */
+.ba-components{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:3rem;position:relative;z-index:1}
+.ba-comp{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:2rem 1.8rem;transition:all .4s;overflow:hidden}
+.ba-comp:hover{background:rgba(255,255,255,.06);transform:translateY(-4px);border-color:rgba(255,255,255,.12)}
+.ba-comp-header{display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem}
+.ba-comp-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem}
+.ba-comp-icon.back{background:rgba(212,101,74,.12);border:1px solid rgba(212,101,74,.2)}
+.ba-comp-icon.supply{background:rgba(42,122,110,.12);border:1px solid rgba(42,122,110,.2)}
+.ba-comp-icon.demand{background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.2)}
+.ba-comp-label{font-family:var(--mono);font-size:.6rem;color:rgba(247,245,240,.3);letter-spacing:.08em;text-transform:uppercase}
+.ba-comp-name{font-size:1rem;font-weight:600;margin-top:.1rem}
+.ba-comp>p{font-size:.85rem;color:rgba(247,245,240,.42);line-height:1.65;margin-bottom:1rem}
+.ba-comp-features{display:flex;flex-direction:column;gap:.5rem}
+.ba-comp-feat{display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:rgba(247,245,240,.55)}
+.ba-comp-feat .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.ba-comp-feat .dot.coral{background:var(--coral)}
+.ba-comp-feat .dot.teal{background:var(--teal-light)}
+.ba-comp-feat .dot.gold{background:var(--gold-light)}
+.ba-comp-url{display:inline-flex;align-items:center;gap:.4rem;margin-top:1rem;padding:.4rem .8rem;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font-family:var(--mono);font-size:.65rem;color:rgba(247,245,240,.4);text-decoration:none;transition:all .3s}
+.ba-comp-url:hover{background:rgba(255,255,255,.08);color:rgba(247,245,240,.7)}
+/* Demo area */
+.ba-demo{display:grid;grid-template-columns:280px 260px 260px;gap:1.5rem;align-items:start;justify-content:center;position:relative;z-index:1;margin-bottom:3rem}
+.phone-frame{width:100%;aspect-ratio:9/18;background:linear-gradient(145deg,#1a2a38,#0d1e2c);border-radius:32px;border:2px solid rgba(255,255,255,.1);padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.phone-notch{width:90px;height:22px;background:var(--ink);border-radius:0 0 12px 12px;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:4}
+.phone-screen{width:100%;height:100%;border-radius:24px;overflow:hidden;background:#0b141a;display:flex;flex-direction:column}
+.wa-header{background:#1f2c34;padding:2.2rem .8rem .6rem;display:flex;align-items:center;gap:.5rem}
+.wa-header-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--ocean));display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700}
+.wa-header-info h6{font-size:.65rem;font-weight:600;color:var(--paper)}
+.wa-header-info span{font-size:.5rem;color:rgba(247,245,240,.4)}
+.wa-chat{flex:1;padding:.6rem;display:flex;flex-direction:column;gap:.35rem;overflow-y:auto;background:#060d12}
+.wa-msg{max-width:88%;padding:.45rem .6rem;border-radius:8px;font-size:.58rem;line-height:1.5;position:relative;animation:msgIn .4s ease forwards;opacity:0}
+.wa-msg.bot{background:#1a2930;color:rgba(247,245,240,.85);align-self:flex-start;border-top-left-radius:2px}
+.wa-msg.user{background:#005c4b;color:var(--paper);align-self:flex-end;border-top-right-radius:2px}
+.wa-msg .time{font-size:.42rem;color:rgba(247,245,240,.3);text-align:right;margin-top:.15rem}
+.wa-msg-menu{display:flex;flex-direction:column;gap:.2rem;margin-top:.25rem}
+.wa-msg-menu-item{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:.25rem .45rem;font-size:.52rem;color:rgba(247,245,240,.7);display:flex;align-items:center;gap:.25rem}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* Panel mockup */
+.panel-mockup{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden}
+.panel-bar{background:rgba(42,122,110,.15);padding:.5rem .8rem;display:flex;align-items:center;gap:.5rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.panel-bar .dots{display:flex;gap:4px}
+.panel-bar .dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.15)}
+.panel-bar .dots span:first-child{background:#ff5f57}
+.panel-bar .dots span:nth-child(2){background:#febc2e}
+.panel-bar .dots span:last-child{background:#28c840}
+.panel-bar .url{font-family:var(--mono);font-size:.55rem;color:rgba(247,245,240,.35);margin-left:.5rem}
+.panel-content{padding:.8rem}
+.panel-title{font-size:.7rem;font-weight:600;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+.panel-title .indicator{width:6px;height:6px;border-radius:50%;background:var(--teal-light);animation:pulseDot 2s infinite}
+.panel-row{display:flex;align-items:center;gap:.5rem;padding:.4rem .5rem;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04);margin-bottom:.3rem;transition:background .2s}
+.panel-row:hover{background:rgba(255,255,255,.05)}
+.panel-row-avatar{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.5rem;flex-shrink:0;background:rgba(37,211,102,.15);color:var(--whatsapp)}
+.panel-row-info h6{font-size:.58rem;font-weight:600;color:rgba(247,245,240,.8)}
+.panel-row-info p{font-size:.48rem;color:rgba(247,245,240,.35)}
+.panel-row-status{font-size:.48rem;padding:.12rem .35rem;border-radius:100px;font-weight:600}
+.panel-row-status.active{background:rgba(37,211,102,.12);color:var(--whatsapp)}
+.panel-row-status.pending{background:rgba(201,168,76,.12);color:var(--gold-light)}
+.panel-row-status.new{background:rgba(212,101,74,.12);color:var(--coral)}
+/* Catalog mockup */
+.catalog-mockup{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden}
+.catalog-header{background:linear-gradient(135deg,rgba(42,122,110,.2),rgba(26,79,110,.2));padding:1.2rem .8rem .8rem;text-align:center}
+.catalog-header h5{font-family:var(--serif);font-size:.9rem;margin-bottom:.15rem}
+.catalog-header p{font-size:.55rem;color:rgba(247,245,240,.4)}
+.catalog-items{padding:.6rem}
+.catalog-item{display:flex;gap:.5rem;padding:.45rem;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);margin-bottom:.35rem;transition:all .3s}
+.catalog-item:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+.catalog-item-img{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.catalog-item-img.tour{background:linear-gradient(135deg,rgba(42,122,110,.2),rgba(26,79,110,.15))}
+.catalog-item-img.food{background:linear-gradient(135deg,rgba(212,101,74,.2),rgba(201,168,76,.15))}
+.catalog-item-img.culture{background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(212,101,74,.15))}
+.catalog-item-img.adventure{background:linear-gradient(135deg,rgba(37,211,102,.15),rgba(42,122,110,.2))}
+.catalog-item-info h6{font-size:.62rem;font-weight:600;color:rgba(247,245,240,.85)}
+.catalog-item-info p{font-size:.48rem;color:rgba(247,245,240,.35);margin-top:.05rem}
+.catalog-item-price{font-family:var(--mono);font-size:.58rem;color:var(--gold-light);font-weight:700;align-self:center}
+.catalog-cta{margin:.5rem .6rem .8rem;padding:.5rem;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--ocean));text-align:center;font-size:.6rem;font-weight:600;color:var(--paper)}
+.ba-cta-section{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;position:relative;z-index:1}
+.btn-gold{display:inline-flex;align-items:center;gap:.5rem;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--ink);padding:.85rem 2rem;border-radius:100px;text-decoration:none;font-weight:700;font-size:.88rem;transition:all .3s;border:none;cursor:pointer}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(201,168,76,.25)}
+/* Panel estratégico */
+.datos{background:#0c1220;overflow:hidden}
+.datos-layout{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-top:3rem}
+.datos-visual{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:2rem;overflow:hidden}
+.datos-chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.datos-chart-header h5{font-size:.85rem;font-weight:600}
+.datos-chart-header span{font-family:var(--mono);font-size:.7rem;color:var(--teal-light)}
+.chart-bars{display:flex;align-items:flex-end;gap:.5rem;height:160px;padding-bottom:.5rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.chart-bar{flex:1;border-radius:4px 4px 0 0;transition:height .6s}
+.chart-bar.primary{background:linear-gradient(180deg,var(--teal-light),var(--teal))}
+.chart-bar.secondary{background:rgba(255,255,255,.08)}
+.chart-labels{display:flex;gap:.5rem;margin-top:.4rem}
+.chart-labels span{flex:1;text-align:center;font-size:.55rem;color:rgba(247,245,240,.3);font-family:var(--mono)}
+.datos-kpis{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1.2rem}
+.kpi{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:.8rem}
+.kpi-val{font-family:var(--serif);font-size:1.4rem;color:var(--gold-light)}
+.kpi-label{font-size:.65rem;color:rgba(247,245,240,.35);text-transform:uppercase;letter-spacing:.06em;margin-top:.15rem}
+.kpi-change{font-size:.65rem;color:var(--teal-light);font-weight:600;margin-top:.2rem}
+/* Process */
+.process{background:var(--ink)}
+.process-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin-top:3rem;counter-reset:step}
+.step{position:relative;padding:2rem 1.5rem;border-radius:16px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);counter-increment:step;transition:all .3s}
+.step:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+.step::before{content:counter(step,decimal-leading-zero);font-family:var(--mono);font-size:2.5rem;color:rgba(247,245,240,.06);font-weight:700;display:block;margin-bottom:.8rem}
+.step h4{font-size:1rem;font-weight:600;margin-bottom:.5rem}
+.step p{font-size:.82rem;color:rgba(247,245,240,.4);line-height:1.65}
+/* Testimonials */
+.testimonials{background:linear-gradient(180deg,var(--ink),#0c1220)}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.test-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:2rem;transition:all .3s}
+.test-card:hover{background:rgba(255,255,255,.05)}
+.test-stars{color:var(--gold-light);font-size:.8rem;letter-spacing:.15em;margin-bottom:1rem}
+.test-quote{font-size:.92rem;color:rgba(247,245,240,.6);line-height:1.7;font-style:italic;margin-bottom:1.5rem}
+.test-author{display:flex;align-items:center;gap:.8rem}
+.test-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--ocean));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--paper)}
+.test-info h5{font-size:.82rem;font-weight:600}
+.test-info p{font-size:.7rem;color:rgba(247,245,240,.35)}
+/* CTA */
+.cta-section{background:linear-gradient(135deg,var(--coral),var(--coral-dark));padding:5rem 3rem;text-align:center;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;top:-50%;right:-20%;width:500px;height:500px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.cta-section h2{font-family:var(--serif);font-size:clamp(1.8rem,3.5vw,2.8rem);color:var(--paper);margin-bottom:1rem}
+.cta-section p{color:rgba(255,255,255,.75);font-size:1.05rem;max-width:520px;margin:0 auto 2rem;font-weight:300;line-height:1.7}
+.btn-white{display:inline-flex;align-items:center;gap:.5rem;background:var(--paper);color:var(--ink);padding:1rem 2.5rem;border-radius:100px;text-decoration:none;font-weight:700;font-size:.95rem;transition:all .3s}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+/* Footer */
+footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:4rem 3rem 2rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.footer-brand{font-family:var(--serif);font-size:1.3rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.footer-brand .dot{width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.footer-desc{font-size:.85rem;color:rgba(247,245,240,.4);line-height:1.7;max-width:320px}
+.footer-col h5{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(247,245,240,.35);margin-bottom:1.2rem}
+.footer-col a{display:block;font-size:.88rem;color:rgba(247,245,240,.55);text-decoration:none;margin-bottom:.7rem;transition:color .2s}
+.footer-col a:hover{color:var(--paper)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:2rem;border-top:1px solid rgba(255,255,255,.06);font-size:.75rem;color:rgba(247,245,240,.25)}
+.footer-bottom a{color:rgba(247,245,240,.35);text-decoration:none}
+/* Responsive */
+@media(max-width:1200px){
+  .ba-demo{grid-template-columns:1fr;gap:2rem;justify-items:center}
+  .ba-demo>*{max-width:320px;width:100%}
+}
+@media(max-width:1024px){
+  .eco-grid,.datos-layout{grid-template-columns:1fr}
+  .services-grid,.ba-components{grid-template-columns:repeat(2,1fr)}
+  .process-steps{grid-template-columns:repeat(2,1fr)}
+  .test-grid{grid-template-columns:1fr 1fr}
+  .eco-visual{min-height:350px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .wa-timeline{flex-wrap:wrap;justify-content:center;gap:.8rem}
+  .wa-connector{flex:0 0 35px}
+  .wa-step{flex:0 0 calc(40% - 1rem);min-width:140px}
+}
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem}
+  .nav-links{display:none}
+  .nav-menu-btn{display:block}
+  section,.bookatour-arch{padding:4rem 1.5rem}
+  .hero{padding:7rem 1.5rem 3rem}
+  .hero-metrics{flex-direction:column;gap:1.5rem}
+  .services-grid,.test-grid,.ba-components{grid-template-columns:1fr}
+  .process-steps{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;gap:.8rem;text-align:center}
+  .wa-timeline{flex-direction:column;align-items:center}
+  .wa-connector{transform:rotate(90deg);flex:0 0 25px;margin-top:0}
+  .wa-step{flex:0 0 auto;width:100%;max-width:260px}
+}
+</style>
+</head>
+<body>
+<div class="preloader" id="preloader"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="16" stroke="rgba(247,245,240,.1)" stroke-width="2"/><circle cx="20" cy="20" r="16" stroke="#d4654a" stroke-width="2" stroke-dasharray="25 75" stroke-linecap="round"/></svg></div>
+<nav id="nav">
+  <a href="#" class="nav-brand"><span class="dot"></span>naritas</a>
+  <div class="nav-links">
+    <a href="#ecosystem">Ecosistema</a>
+    <a href="#services">Servicios</a>
+    <a href="#bookatour">Bookatour</a>
+    <a href="#panel">Panel</a>
+    <a href="#testimonios">Clientes</a>
+    <a href="#contacto" class="nav-cta">Hablar con un asesor</a>
+  </div>
+  <button class="nav-menu-btn" aria-label="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg></button>
+</nav>
+<section class="hero" id="hero">
+  <div class="hero-tag">Agencia de estrategia hotelera</div>
+  <h1>Tallamos lo <em>inimitable</em> de cada hotel con <span class="teal">datos</span></h1>
+  <p class="hero-sub">Construimos la estrategia comercial que transforma tu operación hotelera: software PMS, revenue intelligence y una nueva capa de ingresos conectando al huésped con el destino vía WhatsApp.</p>
+  <div class="hero-actions">
+    <a href="#contacto" class="btn-primary">Solicita una asesoría gratuita <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    <a href="#bookatour" class="btn-secondary">Descubre Bookatour</a>
+  </div>
+  <div class="hero-metrics">
+    <div class="metric"><span class="metric-val">+10</span><span class="metric-label">Años de experiencia</span></div>
+    <div class="metric"><span class="metric-val">360°</span><span class="metric-label">Integración de procesos</span></div>
+    <div class="metric"><span class="metric-val">PMS</span><span class="metric-label">Módulo básico gratis</span></div>
+  </div>
+</section>
+<div class="marquee-section"><div class="marquee-track">
+  <span class="marquee-item">Channel Manager <span class="sep"></span></span><span class="marquee-item">Motor de Reservas <span class="sep"></span></span><span class="marquee-item">Revenue Management <span class="sep"></span></span><span class="marquee-item">Facturación Electrónica <span class="sep"></span></span><span class="marquee-item">Panel Estratégico <span class="sep"></span></span><span class="marquee-item">Bookatour · WhatsApp <span class="sep"></span></span><span class="marquee-item">Guest Experience <span class="sep"></span></span><span class="marquee-item">Integración Contable <span class="sep"></span></span>
+  <span class="marquee-item">Channel Manager <span class="sep"></span></span><span class="marquee-item">Motor de Reservas <span class="sep"></span></span><span class="marquee-item">Revenue Management <span class="sep"></span></span><span class="marquee-item">Facturación Electrónica <span class="sep"></span></span><span class="marquee-item">Panel Estratégico <span class="sep"></span></span><span class="marquee-item">Bookatour · WhatsApp <span class="sep"></span></span><span class="marquee-item">Guest Experience <span class="sep"></span></span><span class="marquee-item">Integración Contable <span class="sep"></span></span>
+</div></div>
+<section class="ecosystem" id="ecosystem">
+  <div class="eco-grid">
+    <div class="eco-visual">
+      <div class="orbit-ring"></div><div class="orbit-ring"></div>
+      <div class="orbit-center">N</div>
+      <div class="orbit-node n1">📊 Panel Estratégico</div>
+      <div class="orbit-node n2">🏨 PMS Zak</div>
+      <div class="orbit-node n3">💬 Bookatour</div>
+      <div class="orbit-node n4">💳 Facturación</div>
+      <div class="orbit-node n5">📈 OTA's</div>
+      <div class="orbit-node n6">🔄 Channel Mgr</div>
+    </div>
+    <div class="eco-content">
+      <div class="section-tag">Ecosistema Naritas</div>
+      <h2 class="section-title">Una sola plataforma para <em>todo</em> el ciclo comercial</h2>
+      <p class="eco-desc">Desde la tarifa hasta la factura. Desde la reserva hasta la conversación por WhatsApp con el huésped. Integramos tecnología, datos y estrategia para que cada decisión incremente tus ingresos.</p>
+      <div class="eco-features">
+        <div class="eco-feat"><div class="eco-feat-icon">⚡</div><div><h4>Implementación rápida</h4><p>PMS en la nube listo desde el día uno. Soporte prime vía WhatsApp.</p></div></div>
+        <div class="eco-feat"><div class="eco-feat-icon">🎯</div><div><h4>Estrategia basada en datos</h4><p>Analizamos tu set competitivo y tomamos decisiones que mueven la aguja.</p></div></div>
+        <div class="eco-feat"><div class="eco-feat-icon">💬</div><div><h4>Nueva capa de ingresos</h4><p>Con Bookatour, cada reserva recibe un mensaje de bienvenida automático con experiencias del destino.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="services" id="services">
+  <div class="section-tag">Servicios</div>
+  <h2 class="section-title">Tres pilares para <em>crecer</em> tu hotel</h2>
+  <div class="services-grid">
+    <div class="svc-card"><div class="svc-number">01</div><div class="svc-icon strategy">📐</div><h3>Estrategia Comercial</h3><p>Cada hotel es único. Usamos datos para descubrir la estructura tarifaria, los canales de distribución y las tácticas que maximizan tu ocupación e ingresos.</p><div class="svc-tags"><span class="svc-tag">Revenue Intelligence</span><span class="svc-tag">Set Competitivo</span><span class="svc-tag">Distribución OTA</span><span class="svc-tag">Pricing Dinámico</span></div></div>
+    <div class="svc-card"><div class="svc-number">02</div><div class="svc-icon pms">🖥️</div><h3>Software PMS</h3><p>Zak PMS: suite hotelera todo en uno. Channel Manager, Motor de Reservas, facturación electrónica e integración con Siigo. Modular y con módulo básico gratis.</p><div class="svc-tags"><span class="svc-tag">Channel Manager</span><span class="svc-tag">Motor de Reservas</span><span class="svc-tag">Facturación</span><span class="svc-tag">Check-in Online</span></div></div>
+    <div class="svc-card"><div class="svc-number">03</div><div class="svc-icon bookatour">💬</div><h3>Bookatour · Guest Experience</h3><p>Plataforma que conecta hotel, agencias de turismo y huéspedes vía WhatsApp. Mensaje de bienvenida automático con catálogo de experiencias del destino.</p><div class="svc-tags"><span class="svc-tag">WhatsApp Automático</span><span class="svc-tag">Catálogo Experiencias</span><span class="svc-tag">Revenue Extra</span><span class="svc-tag">Destino Visible</span></div></div>
+  </div>
+</section>
+<section class="bookatour-arch" id="bookatour">
+  <div class="ba-intro">
+    <div class="ba-badge"><span class="pulse-dot"></span> Nuevo producto — Bookatour</div>
+    <h2>Haz visible el destino. <span class="highlight">Cuida al huésped.</span><br>Conecta por <span class="wa-green">WhatsApp.</span></h2>
+    <p>Bookatour es la plataforma que conecta automáticamente a cada huésped con las experiencias del destino desde el momento de su reserva. El hotel y las agencias de turismo atienden desde un solo panel, mientras el huésped explora un catálogo personalizado.</p>
+  </div>
+  <div class="wa-journey">
+    <div class="wa-journey-header">
+      <div class="wa-icon-large"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.116.553 4.108 1.519 5.838L0 24l6.335-1.652C8.007 23.432 9.958 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.82c-1.893 0-3.689-.508-5.267-1.392l-.378-.224-3.913 1.022 1.042-3.798-.247-.393C2.298 15.394 1.78 13.738 1.78 12c0-5.633 4.587-10.22 10.22-10.22S22.22 6.367 22.22 12 17.633 21.82 12 21.82z"/></svg></div>
+      <div><h3>El viaje del huésped comienza con un mensaje</h3><p>Así funciona Bookatour: de la reserva a la experiencia en 4 pasos</p></div>
+    </div>
+    <div class="wa-timeline">
+      <div class="wa-step"><div class="wa-step-icon backend">🔔</div><div class="step-tag">Backend</div><h5>Nueva reserva detectada</h5><p>El nodo central recibe la reserva desde el PMS y dispara automáticamente el flujo de bienvenida</p></div>
+      <div class="wa-connector green"><svg viewBox="0 0 40 16" fill="none"><path d="M0 8h32M28 3l6 5-6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <div class="wa-step"><div class="wa-step-icon whatsapp">💬</div><div class="step-tag">WhatsApp</div><h5>Mensaje de bienvenida</h5><p>El huésped recibe un saludo personalizado con un menú interactivo de servicios y experiencias del destino</p></div>
+      <div class="wa-connector"><svg viewBox="0 0 40 16" fill="none"><path d="M0 8h32M28 3l6 5-6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <div class="wa-step"><div class="wa-step-icon supply">🏨</div><div class="step-tag">Panel Oferta</div><h5>Hotel y agencia atienden</h5><p>Desde chat.bookatour.lat el hotel y las agencias gestionan conversaciones y solicitudes en tiempo real</p></div>
+      <div class="wa-connector"><svg viewBox="0 0 40 16" fill="none"><path d="M0 8h32M28 3l6 5-6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <div class="wa-step"><div class="wa-step-icon demand">📱</div><div class="step-tag">Catálogo</div><h5>Huésped explora y reserva</h5><p>El huésped navega un catálogo personalizado en app.bookatour.lat con tours, gastronomía y actividades</p></div>
+    </div>
+  </div>
+  <div class="ba-components">
+    <div class="ba-comp"><div class="ba-comp-header"><div class="ba-comp-icon back">⚙️</div><div><div class="ba-comp-label">Componente 1</div><div class="ba-comp-name">Backend — Nodo Central</div></div></div><p>El cerebro de Bookatour. Conecta la reserva del PMS con WhatsApp, coordina la comunicación entre hotel, agencias y huéspedes, y orquesta los mensajes automáticos.</p><div class="ba-comp-features"><div class="ba-comp-feat"><span class="dot coral"></span>Mensaje de bienvenida automático por reserva</div><div class="ba-comp-feat"><span class="dot coral"></span>Enrutamiento hotel ↔ agencia ↔ huésped</div><div class="ba-comp-feat"><span class="dot coral"></span>Menú interactivo de servicios vía WhatsApp</div><div class="ba-comp-feat"><span class="dot coral"></span>Integración con PMS Zak</div></div></div>
+    <div class="ba-comp"><div class="ba-comp-header"><div class="ba-comp-icon supply">💬</div><div><div class="ba-comp-label">Componente 2</div><div class="ba-comp-name">Panel Oferta — Hotel & Agencias</div></div></div><p>El panel web donde el hotel y las agencias de turismo atienden a los huéspedes. Ven conversaciones en tiempo real, responden solicitudes y gestionan reservas de experiencias.</p><div class="ba-comp-features"><div class="ba-comp-feat"><span class="dot teal"></span>Chat en tiempo real con huéspedes</div><div class="ba-comp-feat"><span class="dot teal"></span>Dashboard de conversaciones activas</div><div class="ba-comp-feat"><span class="dot teal"></span>Gestión compartida hotel + agencias</div><div class="ba-comp-feat"><span class="dot teal"></span>Historial completo por huésped</div></div><a href="https://chat.bookatour.lat/" class="ba-comp-url" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>chat.bookatour.lat</a></div>
+    <div class="ba-comp"><div class="ba-comp-header"><div class="ba-comp-icon demand">📱</div><div><div class="ba-comp-label">Componente 3</div><div class="ba-comp-name">Catálogo — Experiencia del Huésped</div></div></div><p>El catálogo personalizado que el huésped ve en su teléfono. Muestra tours, gastronomía, cultura y aventura del destino. El huésped amplía información y reserva directamente.</p><div class="ba-comp-features"><div class="ba-comp-feat"><span class="dot gold"></span>Catálogo visual personalizado por hotel</div><div class="ba-comp-feat"><span class="dot gold"></span>Tours, gastronomía, cultura, aventura</div><div class="ba-comp-feat"><span class="dot gold"></span>Reserva directa sin descargar app</div><div class="ba-comp-feat"><span class="dot gold"></span>Visibiliza lo mejor del destino</div></div><a href="https://app.bookatour.lat/app/#/catalog/13124953-be7e-484b-88ea-d377bc66d50b" class="ba-comp-url" target="_blank"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>app.bookatour.lat</a></div>
+  </div>
+  <div class="ba-demo">
+    <div class="panel-mockup"><div class="panel-bar"><div class="dots"><span></span><span></span><span></span></div><span class="url">chat.bookatour.lat</span></div><div class="panel-content"><div class="panel-title"><span class="indicator"></span> Conversaciones activas</div><div class="panel-row"><div class="panel-row-avatar">👤</div><div class="panel-row-info"><h6>María López</h6><p>Pregunta por Islas del Rosario — Hab. 204</p></div><span class="panel-row-status active">En chat</span></div><div class="panel-row"><div class="panel-row-avatar">👤</div><div class="panel-row-info"><h6>James Wilson</h6><p>Reservó ruta gastronómica — Hab. 312</p></div><span class="panel-row-status pending">Pendiente</span></div><div class="panel-row"><div class="panel-row-avatar">👤</div><div class="panel-row-info"><h6>Carlos Ruiz</h6><p>Nuevo check-in — mensaje enviado</p></div><span class="panel-row-status new">Nuevo</span></div><div class="panel-row"><div class="panel-row-avatar">👤</div><div class="panel-row-info"><h6>Ana Petrova</h6><p>Confirmó tour atardecer — Hab. 108</p></div><span class="panel-row-status active">Confirmado</span></div></div></div>
+    <div style="justify-self:center"><div class="phone-frame"><div class="phone-notch"></div><div class="phone-screen"><div class="wa-header"><div class="wa-header-avatar">HB</div><div class="wa-header-info"><h6>Hotel Boutique Cartagena</h6><span>en línea</span></div></div><div class="wa-chat" id="waChat"></div></div></div></div>
+    <div class="catalog-mockup"><div class="catalog-header"><h5>Cartagena</h5><p>Experiencias auténticas para tu estadía</p></div><div class="catalog-items"><div class="catalog-item"><div class="catalog-item-img tour">🚤</div><div class="catalog-item-info"><h6>Islas del Rosario</h6><p>Tour en lancha · 6h · Snorkel</p></div><span class="catalog-item-price">$85</span></div><div class="catalog-item"><div class="catalog-item-img food">🍽️</div><div class="catalog-item-info"><h6>Ruta Gastronómica</h6><p>Sabores de Getsemaní · 4h</p></div><span class="catalog-item-price">$45</span></div><div class="catalog-item"><div class="catalog-item-img culture">🏛️</div><div class="catalog-item-info"><h6>Ciudad Amurallada</h6><p>Walking tour con guía · 3h</p></div><span class="catalog-item-price">$25</span></div><div class="catalog-item"><div class="catalog-item-img adventure">🌅</div><div class="catalog-item-info"><h6>Atardecer en velero</h6><p>Bahía de Cartagena · cóctel · 2.5h</p></div><span class="catalog-item-price">$60</span></div><div class="catalog-cta">Reservar experiencia →</div></div></div>
+  </div>
+  <div class="ba-cta-section">
+    <a href="https://bookatour.lat" class="btn-gold" target="_blank">Conocer Bookatour <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    <a href="#contacto" class="btn-secondary">Solicitar demo</a>
+  </div>
+</section>
+<section class="datos" id="panel">
+  <div class="section-tag">Panel Estratégico</div>
+  <h2 class="section-title">Decisiones que mueven los <em>números</em></h2>
+  <div class="datos-layout">
+    <div class="datos-visual"><div class="datos-chart-header"><h5>Ocupación mensual vs. Set Competitivo</h5><span>▲ +12.4% YoY</span></div><div class="chart-bars"><div class="chart-bar primary" style="height:45%"></div><div class="chart-bar secondary" style="height:38%"></div><div class="chart-bar primary" style="height:52%"></div><div class="chart-bar secondary" style="height:44%"></div><div class="chart-bar primary" style="height:68%"></div><div class="chart-bar secondary" style="height:55%"></div><div class="chart-bar primary" style="height:74%"></div><div class="chart-bar secondary" style="height:60%"></div><div class="chart-bar primary" style="height:82%"></div><div class="chart-bar secondary" style="height:65%"></div><div class="chart-bar primary" style="height:78%"></div><div class="chart-bar secondary" style="height:62%"></div></div><div class="chart-labels"><span>Ene</span><span></span><span>Mar</span><span></span><span>May</span><span></span><span>Jul</span><span></span><span>Sep</span><span></span><span>Nov</span><span></span></div><div class="datos-kpis"><div class="kpi"><div class="kpi-val">78%</div><div class="kpi-label">Ocupación</div><div class="kpi-change">▲ +12 pts</div></div><div class="kpi"><div class="kpi-val">$142</div><div class="kpi-label">ADR Promedio</div><div class="kpi-change">▲ +8.3%</div></div><div class="kpi"><div class="kpi-val">$111</div><div class="kpi-label">RevPAR</div><div class="kpi-change">▲ +22.1%</div></div><div class="kpi"><div class="kpi-val">4.6</div><div class="kpi-label">Rating OTAs</div><div class="kpi-change">▲ +0.4</div></div></div></div>
+    <div><p class="eco-desc" style="margin-bottom:1.5rem">Nuestro panel estratégico te da una visión clara de cómo compite tu hotel. Monitoreamos tu set competitivo y medimos el impacto real de cada decisión — incluyendo los ingresos extra generados por Bookatour.</p><div class="eco-features"><div class="eco-feat"><div class="eco-feat-icon">📊</div><div><h4>Análisis de Set Competitivo</h4><p>Comparamos tu hotel contra competidores directos en tiempo real.</p></div></div><div class="eco-feat"><div class="eco-feat-icon">💡</div><div><h4>Oportunidades de pricing</h4><p>Detectamos brechas tarifarias que se convierten en ingresos adicionales.</p></div></div><div class="eco-feat"><div class="eco-feat-icon">💬</div><div><h4>Revenue de Bookatour</h4><p>Mide las comisiones generadas por experiencias reservadas por huéspedes.</p></div></div></div></div>
+  </div>
+</section>
+<section class="process" id="proceso">
+  <div class="section-tag">Cómo trabajamos</div>
+  <h2 class="section-title">De los datos a los <em>resultados</em></h2>
+  <div class="process-steps">
+    <div class="step"><h4>Diagnóstico</h4><p>Analizamos tu operación actual, inventario, canales y set competitivo para entender dónde estás.</p></div>
+    <div class="step"><h4>Estrategia</h4><p>Diseñamos la estructura tarifaria, la distribución por canales y activamos Bookatour para conectar al huésped con el destino.</p></div>
+    <div class="step"><h4>Implementación</h4><p>Activamos PMS, Channel Manager, los 3 componentes de Bookatour y el panel estratégico. Capacitamos a tu equipo.</p></div>
+    <div class="step"><h4>Optimización</h4><p>Monitoreamos KPIs, ajustamos precios y medimos el revenue extra de experiencias reservadas por huéspedes vía WhatsApp.</p></div>
+  </div>
+</section>
+<section class="testimonials" id="testimonios">
+  <div class="section-tag">Clientes</div>
+  <h2 class="section-title">Hoteles que <em>crecen</em> con nosotros</h2>
+  <div class="test-grid">
+    <div class="test-card"><div class="test-stars">★★★★★</div><p class="test-quote">"Naritas nos ayudó a entender nuestro mercado real. La ocupación subió 15 puntos en 6 meses y por fin tenemos una estrategia clara de precios."</p><div class="test-author"><div class="test-avatar">HC</div><div class="test-info"><h5>Hotel Casa Boutique</h5><p>Cartagena</p></div></div></div>
+    <div class="test-card"><div class="test-stars">★★★★★</div><p class="test-quote">"La implementación del PMS fue rápida y el soporte por WhatsApp es increíble. Pasamos de hojas de cálculo a tener todo integrado en semanas."</p><div class="test-author"><div class="test-avatar">EG</div><div class="test-info"><h5>El Giro Hostal</h5><p>Santa Marta</p></div></div></div>
+    <div class="test-card"><div class="test-stars">★★★★★</div><p class="test-quote">"Con Bookatour nuestros huéspedes reciben un mensaje de bienvenida automático y ya llegan sabiendo qué tours hacer. Los ingresos por experiencias nos sorprendieron."</p><div class="test-author"><div class="test-avatar">LP</div><div class="test-info"><h5>Las Palmeras</h5><p>San Andrés</p></div></div></div>
+  </div>
+</section>
+<section class="cta-section" id="contacto">
+  <h2>¿Listo para transformar la estrategia de tu hotel?</h2>
+  <p>Comienza con una asesoría gratuita. Te mostramos cómo incrementar ingresos con datos, PMS y Bookatour conectando cada huésped con el destino.</p>
+  <a href="https://wa.me/573044927907?text=Hola%20Naritas,%20quiero%20una%20asesor%C3%ADa%20gratuita" class="btn-white" target="_blank">Agendar asesoría por WhatsApp <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+</section>
+<footer>
+  <div class="footer-grid">
+    <div><div class="footer-brand"><span class="dot"></span>naritas</div><p class="footer-desc">Agencia de estrategia hotelera basada en datos. Cartagena, Colombia.</p><p style="margin-top:1rem;font-size:.8rem;color:rgba(247,245,240,.35)"><strong style="color:rgba(247,245,240,.55)">Humberto Yances</strong><br>info@naritas.co · +57 304 492 7907</p></div>
+    <div class="footer-col"><h5>Servicios</h5><a href="#services">Estrategia Comercial</a><a href="#services">Software PMS</a><a href="#bookatour">Bookatour</a><a href="#panel">Panel Estratégico</a></div>
+    <div class="footer-col"><h5>Recursos</h5><a href="https://naritas.co/blog/">Blog</a><a href="https://naritas.co/testimonios/">Testimonios</a><a href="https://naritas.co/precios/">Precios</a><a href="https://naritas.co/portafolio/">Portafolio</a></div>
+    <div class="footer-col"><h5>Bookatour</h5><a href="https://bookatour.lat" target="_blank">bookatour.lat</a><a href="https://chat.bookatour.lat/" target="_blank">Panel Oferta</a><a href="https://app.bookatour.lat/app/#/catalog/13124953-be7e-484b-88ea-d377bc66d50b" target="_blank">Catálogo Demo</a><a href="https://naritas.co/solicitud-cuenta-gratis/">Cuenta Gratis PMS</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 Naritas. Todos los derechos reservados.</span><span><a href="https://wubook.net/" target="_blank">Official WuBook Partner Colombia</a></span></div>
+</footer>
+<script>
+window.addEventListener('load',()=>{setTimeout(()=>document.getElementById('preloader').classList.add('hidden'),600)});
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>40)});
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})});
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}})},{threshold:.12});
+document.querySelectorAll('.svc-card,.step,.test-card,.eco-feat,.kpi,.ba-comp,.panel-row,.catalog-item,.wa-step').forEach(el=>{el.style.opacity='0';el.style.transform='translateY(20px)';el.style.transition='opacity .6s ease,transform .6s ease';obs.observe(el)});
+const chartObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.chart-bar').forEach((bar,i)=>{const h=bar.style.height;bar.style.height='0';setTimeout(()=>{bar.style.height=h},i*60)});chartObs.unobserve(e.target)}})},{threshold:.3});
+document.querySelectorAll('.chart-bars').forEach(el=>chartObs.observe(el));
+const waChat=document.getElementById('waChat');
+const messages=[
+  {type:'bot',text:'¡Hola María! 👋 Bienvenida al <b>Hotel Boutique Cartagena</b>. Tu reserva #4821 está confirmada para el 22-25 de marzo.',delay:800},
+  {type:'bot',text:'Tenemos experiencias increíbles para tu estadía:',delay:2000,menu:[{icon:'🚤',label:'Tours & Excursiones'},{icon:'🍽️',label:'Gastronomía local'},{icon:'🏛️',label:'Cultura & Historia'},{icon:'🌅',label:'Atardeceres & Relax'}]},
+  {type:'user',text:'¡Quiero ver los tours! 🚤',delay:4200},
+  {type:'bot',text:'¡Excelente! Aquí tienes nuestro catálogo personalizado 👇',delay:5500},
+  {type:'bot',text:'📱 <b>Ver catálogo:</b><br><span style="color:#3aad9a;font-size:.5rem">app.bookatour.lat/catalog</span>',delay:6800},
+  {type:'user',text:'¡Quiero Islas del Rosario mañana!',delay:8500},
+  {type:'bot',text:'🎉 ¡Reserva confirmada para mañana 8:30am! Te recogen en recepción. ¡Disfrútalo, María!',delay:10000}
+];
+let chatAnimated=false;
+const chatObs2=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting&&!chatAnimated){chatAnimated=true;messages.forEach(msg=>{setTimeout(()=>{const div=document.createElement('div');div.className='wa-msg '+msg.type;let html=msg.text;if(msg.menu){html+='<div class="wa-msg-menu">';msg.menu.forEach(m=>{html+='<div class="wa-msg-menu-item">'+m.icon+' '+m.label+'</div>'});html+='</div>'}html+='<div class="time">10:'+String(Math.floor(Math.random()*50+10))+'</div>';div.innerHTML=html;div.style.animationDelay='.1s';waChat.appendChild(div);waChat.scrollTop=waChat.scrollHeight},msg.delay)});chatObs2.unobserve(e.target)}})},{threshold:.3});
+chatObs2.observe(waChat);
+</script>
+</body>
+</html>
